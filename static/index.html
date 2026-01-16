@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e8e8e8;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #00d9ff;
+            font-size: 2.5em;
+            text-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
+        }
+        
+        .calculator-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .section-title {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            color: #00d9ff;
+            border-bottom: 2px solid #00d9ff;
+            padding-bottom: 10px;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        input[type="number"], input[type="text"] {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px;
+            border: 2px solid rgba(0, 217, 255, 0.3);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 1.1em;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #00d9ff;
+        }
+        
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #00d9ff, #0099cc);
+            color: #1a1a2e;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 217, 255, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff4757, #cc0033);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 71, 87, 0.4);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .result-box {
+            background: rgba(0, 217, 255, 0.1);
+            border: 2px solid #00d9ff;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            min-height: 60px;
+        }
+        
+        #result {
+            font-size: 1.5em;
+            color: #00d9ff;
+        }
+        
+        .error {
+            color: #ff4757 !important;
+        }
+        
+        .history-section {
+            margin-top: 30px;
+        }
+        
+        #history-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #00d9ff;
+        }
+        
+        .history-item .operation {
+            color: #00d9ff;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .history-item .details {
+            color: #aaa;
+            font-size: 0.9em;
+        }
+        
+        .history-item .result-value {
+            color: #4cd137;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat-card {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8em;
+            color: #00d9ff;
+            font-weight: 700;
+        }
+        
+        .stat-label {
+            color: #888;
+            font-size: 0.85em;
+            margin-top: 5px;
+        }
+        
+        .empty-history {
+            text-align: center;
+            color: #666;
+            padding: 40px;
+        }
+        
+        @media (max-width: 600px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧮 Калькулятор</h1>
+        
+        <div class="calculator-section">
+            <div class="section-title">Базовые операции</div>
+            <div class="input-group">
+                <input type="number" id="num-a" placeholder="Число A" step="any">
+                <input type="number" id="num-b" placeholder="Число B" step="any">
+            </div>
+            <div class="buttons-grid">
+                <button class="btn-primary" onclick="calculate('add')">➕ Сложить</button>
+                <button class="btn-primary" onclick="calculate('subtract')">➖ Вычесть</button>
+                <button class="btn-primary" onclick="calculate('multiply')">✖️ Умножить</button>
+                <button class="btn-primary" onclick="calculate('divide')">➗ Разделить</button>
+                <button class="btn-primary" onclick="calculate('power')">🔢 Степень</button>
+                <button class="btn-primary" onclick="calculateSqrt()">√ Корень</button>
+            </div>
+            <div class="result-box">
+                <span id="result">Введите числа и выберите операцию</span>
+            </div>
+        </div>
+        
+        <div class="calculator-section">
+            <div class="section-title">Статистика</div>
+            <div class="input-group">
+                <input type="text" id="numbers-list" placeholder="Числа через запятую (например: 1, 2, 3, 4, 5)" style="flex: 3;">
+            </div>
+            <div class="buttons-grid">
+                <button class="btn-secondary" onclick="calculateStats('mean')">Среднее</button>
+                <button class="btn-secondary" onclick="calculateStats('median')">Медиана</button>
+                <button class="btn-secondary" onclick="calculateStats('std')">Станд. откл.</button>
+            </div>
+            <div class="result-box">
+                <span id="stats-result">Введите список чисел</span>
+            </div>
+        </div>
+        
+        <div class="calculator-section">
+            <div class="section-title">Геометрия и тригонометрия</div>
+            <div class="input-group">
+                <input type="number" id="geo-value" placeholder="Значение (радиус/угол)" step="any">
+            </div>
+            <div class="buttons-grid">
+                <button class="btn-secondary" onclick="calculateGeo('circle-area')">Площадь круга</button>
+                <button class="btn-secondary" onclick="calculateTrig('sin')">sin(x°)</button>
+                <button class="btn-secondary" onclick="calculateTrig('cos')">cos(x°)</button>
+            </div>
+            <div class="result-box">
+                <span id="geo-result">Введите значение</span>
+            </div>
+        </div>
+        
+        <div class="calculator-section history-section">
+            <div class="section-title">
+                История вычислений
+                <button class="btn-danger" onclick="clearHistory()" style="float: right; padding: 8px 15px; font-size: 0.8em;">Очистить</button>
+            </div>
+            
+            <div class="stats-grid" id="stats-container">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-calc">0</div>
+                    <div class="stat-label">Всего вычислений</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avg-result">—</div>
+                    <div class="stat-label">Средний результат</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="top-operation">—</div>
+                    <div class="stat-label">Частая операция</div>
+                </div>
+            </div>
+            
+            <div id="history-list" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        
+        async function calculate(operation) {
+            const a = parseFloat(document.getElementById('num-a').value);
+            const b = parseFloat(document.getElementById('num-b').value);
+            const resultEl = document.getElementById('result');
+            
+            if (isNaN(a) || isNaN(b)) {
+                resultEl.textContent = 'Введите оба числа';
+                resultEl.className = 'error';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/${operation}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({a, b})
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultEl.textContent = `Результат: ${data.result}`;
+                    resultEl.className = '';
+                    loadHistory();
+                } else {
+                    resultEl.textContent = `Ошибка: ${data.detail}`;
+                    resultEl.className = 'error';
+                }
+            } catch (error) {
+                resultEl.textContent = 'Ошибка соединения';
+                resultEl.className = 'error';
+            }
+        }
+        
+        async function calculateSqrt() {
+            const value = parseFloat(document.getElementById('num-a').value);
+            const resultEl = document.getElementById('result');
+            
+            if (isNaN(value)) {
+                resultEl.textContent = 'Введите число в поле A';
+                resultEl.className = 'error';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/sqrt`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({value})
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultEl.textContent = `√${value} = ${data.result}`;
+                    resultEl.className = '';
+                    loadHistory();
+                } else {
+                    resultEl.textContent = `Ошибка: ${data.detail}`;
+                    resultEl.className = 'error';
+                }
+            } catch (error) {
+                resultEl.textContent = 'Ошибка соединения';
+                resultEl.className = 'error';
+            }
+        }
+        
+        async function calculateStats(operation) {
+            const input = document.getElementById('numbers-list').value;
+            const resultEl = document.getElementById('stats-result');
+            
+            const numbers = input.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+            
+            if (numbers.length === 0) {
+                resultEl.textContent = 'Введите числа через запятую';
+                resultEl.className = 'error';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/statistics/${operation}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({numbers})
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultEl.textContent = `Результат: ${data.result.toFixed(4)}`;
+                    resultEl.className = '';
+                    loadHistory();
+                } else {
+                    resultEl.textContent = `Ошибка: ${data.detail}`;
+                    resultEl.className = 'error';
+                }
+            } catch (error) {
+                resultEl.textContent = 'Ошибка соединения';
+                resultEl.className = 'error';
+            }
+        }
+        
+        async function calculateGeo(operation) {
+            const value = parseFloat(document.getElementById('geo-value').value);
+            const resultEl = document.getElementById('geo-result');
+            
+            if (isNaN(value)) {
+                resultEl.textContent = 'Введите значение';
+                resultEl.className = 'error';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/geometry/${operation}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({value})
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultEl.textContent = `Площадь круга: ${data.result.toFixed(4)}`;
+                    resultEl.className = '';
+                    loadHistory();
+                } else {
+                    resultEl.textContent = `Ошибка: ${data.detail}`;
+                    resultEl.className = 'error';
+                }
+            } catch (error) {
+                resultEl.textContent = 'Ошибка соединения';
+                resultEl.className = 'error';
+            }
+        }
+        
+        async function calculateTrig(operation) {
+            const value = parseFloat(document.getElementById('geo-value').value);
+            const resultEl = document.getElementById('geo-result');
+            
+            if (isNaN(value)) {
+                resultEl.textContent = 'Введите угол в градусах';
+                resultEl.className = 'error';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/trigonometry/${operation}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({value})
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultEl.textContent = `${operation}(${value}°) = ${data.result.toFixed(6)}`;
+                    resultEl.className = '';
+                    loadHistory();
+                } else {
+                    resultEl.textContent = `Ошибка: ${data.detail}`;
+                    resultEl.className = 'error';
+                }
+            } catch (error) {
+                resultEl.textContent = 'Ошибка соединения';
+                resultEl.className = 'error';
+            }
+        }
+        
+        async function loadHistory() {
+            try {
+                const [historyRes, statsRes] = await Promise.all([
+                    fetch(`${API_BASE}/history`),
+                    fetch(`${API_BASE}/stats`)
+                ]);
+                
+                const history = await historyRes.json();
+                const stats = await statsRes.json();
+                
+                document.getElementById('total-calc').textContent = stats.total_calculations;
+                document.getElementById('avg-result').textContent = 
+                    stats.average_result !== null ? stats.average_result.toFixed(2) : '—';
+                
+                const topOp = Object.entries(stats.operations_count || {})
+                    .sort((a, b) => b[1] - a[1])[0];
+                document.getElementById('top-operation').textContent = topOp ? topOp[0] : '—';
+                
+                const historyList = document.getElementById('history-list');
+                
+                if (history.length === 0) {
+                    historyList.innerHTML = '<div class="empty-history">История пуста</div>';
+                    return;
+                }
+                
+                historyList.innerHTML = history.slice(0, 10).map(item => `
+                    <div class="history-item">
+                        <div>
+                            <span class="operation">${item.operation}</span>
+                            <span class="details">(${item.operands})</span>
+                        </div>
+                        <span class="result-value">${item.result}</span>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Ошибка загрузки истории:', error);
+            }
+        }
+        
+        async function clearHistory() {
+            if (!confirm('Очистить всю историю вычислений?')) return;
+            
+            try {
+                await fetch(`${API_BASE}/history`, {method: 'DELETE'});
+                loadHistory();
+            } catch (error) {
+                console.error('Ошибка очистки:', error);
+            }
+        }
+        
+        loadHistory();
+    </script>
+</body>
+</html>

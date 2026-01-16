@@ -1,6 +1,6 @@
 # Расширенный калькулятор
 
-Расширенный калькулятор с математическими операциями, статистическими вычислениями, геометрическими расчетами и тригонометрическими функциями, написанный на Python.
+Расширенный калькулятор с веб-интерфейсом, REST API, статистическими вычислениями, геометрическими расчетами и тригонометрическими функциями, написанный на Python.
 
 ## Функциональность
 
@@ -24,15 +24,20 @@
 - Арксинус, арккосинус, арктангенс
 - Законы синусов и косинусов
 
-### REST API
-- HTTP-интерфейс для всех операций калькулятора
-- История вычислений с сохранением в SQLite
-- Статистика по истории вычислений
+### Веб-интерфейс
+- Современный UI на HTML/CSS/JavaScript
+- История вычислений
+- Статистика использования
 
 ## Архитектура
 
 ```
 ┌─────────────────────────────────────────────────────────┐
+│              Web UI (HTML/CSS/JavaScript)               │
+│                    static/index.html                     │
+└─────────────────────────┬───────────────────────────────┘
+                          │
+┌─────────────────────────▼───────────────────────────────┐
 │                    REST API (FastAPI)                    │
 │              /api/add, /api/divide, /api/history        │
 └─────────────────────────┬───────────────────────────────┘
@@ -66,40 +71,23 @@ cd testing-course
 pip install -r requirements.txt
 ```
 
+3. Установите браузеры для E2E тестов (опционально):
+```bash
+playwright install chromium
+```
+
 ## Использование
 
-### Базовый калькулятор
-```python
-from src.calculator import Calculator
-
-calc = Calculator()
-
-result = calc.add(2, 3)        # 5.0
-result = calc.subtract(10, 4)  # 6.0
-result = calc.multiply(3, 7)   # 21.0
-result = calc.divide(15, 3)    # 5.0
-result = calc.power(2, 3)      # 8.0
-result = calc.sqrt(9)          # 3.0
-```
-
-### REST API
+### Запуск веб-приложения
 ```bash
-# Запуск сервера
 uvicorn src.api:app --reload
-
-# Примеры запросов
-curl -X POST "http://localhost:8000/api/add" \
-     -H "Content-Type: application/json" \
-     -d '{"a": 10, "b": 20}'
-
-curl -X GET "http://localhost:8000/api/history"
-
-curl -X GET "http://localhost:8000/api/stats"
 ```
+Откройте http://localhost:8000 в браузере.
 
 ### API Endpoints
 | Метод | Endpoint | Описание |
 |-------|----------|----------|
+| GET | / | Веб-интерфейс |
 | POST | /api/add | Сложение |
 | POST | /api/subtract | Вычитание |
 | POST | /api/multiply | Умножение |
@@ -135,12 +123,21 @@ pytest tests/test_calculator.py tests/test_operations.py tests/test_validators.p
 pytest tests/test_integration.py
 ```
 
+### Запуск только E2E тестов
+```bash
+pytest tests/test_e2e.py
+```
+
 ## Результаты тестирования
 
-- **Unit-тестов**: 11
-- **Интеграционных тестов**: 32
-- **Общее покрытие кода**: 68%
-- **Статус**: Все тесты проходят успешно
+| Тип тестов | Количество | Статус |
+|------------|------------|--------|
+| Unit-тесты | 11 | ✅ Passed |
+| Интеграционные | 32 | ✅ Passed |
+| E2E-тесты | 13 | ✅ Passed |
+| **Всего** | **56** | **✅ All Passed** |
+
+**Общее покрытие кода**: 71%
 
 ## Структура проекта
 
@@ -158,11 +155,15 @@ testing-course/
 │   ├── database.py
 │   ├── services.py
 │   └── api.py
+├── static/
+│   └── index.html
 ├── tests/
+│   ├── conftest.py
 │   ├── test_calculator.py
 │   ├── test_operations.py
 │   ├── test_validators.py
-│   └── test_integration.py
+│   ├── test_integration.py
+│   └── test_e2e.py
 ├── .github/workflows/
 │   └── test.yml
 ├── requirements.txt

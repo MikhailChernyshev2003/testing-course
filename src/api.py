@@ -1,6 +1,9 @@
+import os
 from typing import List, Optional
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from pydantic import BaseModel
 
 from .calculator import Calculator
 from .advanced_calculator import AdvancedCalculator
@@ -44,7 +47,7 @@ _database: Optional[Database] = None
 _service: Optional[AdvancedCalculatorService] = None
 
 
-def init_app(db_path: str = ":memory:") -> FastAPI:
+def init_app(db_path: str = ":memory:", static_dir: str = None) -> FastAPI:
     global _database, _service
     
     app = FastAPI(
@@ -65,6 +68,11 @@ def init_app(db_path: str = ":memory:") -> FastAPI:
     def shutdown():
         if _database:
             _database.disconnect()
+    
+    @app.get("/", tags=["UI"])
+    async def root():
+        static_path = static_dir or os.path.join(os.path.dirname(os.path.dirname(__file__)), "static")
+        return FileResponse(os.path.join(static_path, "index.html"))
     
     @app.post("/api/add", response_model=CalculationResponse, tags=["Basic Operations"])
     async def add(request: TwoOperandsRequest):

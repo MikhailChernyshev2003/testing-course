@@ -4,3 +4,5 @@ fastapi==0.109.0
 uvicorn==0.27.0
 pydantic==2.5.3
 httpx==0.26.0
+playwright==1.40.0
+pytest-playwright==0.4.4
