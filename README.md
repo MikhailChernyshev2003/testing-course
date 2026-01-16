@@ -1,6 +1,6 @@
 # Расширенный калькулятор
 
-Расширенный калькулятор с математическими операциями, статистическими вычислениями, геометрическими расчетами и тригонометрическими функциями, написанный на Python для демонстрации тестирования программного обеспечения.
+Расширенный калькулятор с математическими операциями, статистическими вычислениями, геометрическими расчетами и тригонометрическими функциями, написанный на Python.
 
 ## Функциональность
 
@@ -24,6 +24,35 @@
 - Арксинус, арккосинус, арктангенс
 - Законы синусов и косинусов
 
+### REST API
+- HTTP-интерфейс для всех операций калькулятора
+- История вычислений с сохранением в SQLite
+- Статистика по истории вычислений
+
+## Архитектура
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                    REST API (FastAPI)                    │
+│              /api/add, /api/divide, /api/history        │
+└─────────────────────────┬───────────────────────────────┘
+                          │
+┌─────────────────────────▼───────────────────────────────┐
+│                 Service Layer                            │
+│     CalculatorService, AdvancedCalculatorService        │
+└────────────────┬────────────────────────┬───────────────┘
+                 │                        │
+┌────────────────▼────────┐  ┌────────────▼───────────────┐
+│   Calculator Layer      │  │    Repository Layer        │
+│ Calculator, Operations  │  │ CalculationRepository      │
+│ Validators              │  │ CalculationRecord          │
+└─────────────────────────┘  └────────────┬───────────────┘
+                                          │
+                             ┌────────────▼───────────────┐
+                             │     Database (SQLite)      │
+                             └────────────────────────────┘
+```
+
 ## Установка
 
 1. Клонируйте репозиторий:
@@ -39,13 +68,12 @@ pip install -r requirements.txt
 
 ## Использование
 
-### Базовый калькулятор (тестируется)
+### Базовый калькулятор
 ```python
 from src.calculator import Calculator
 
 calc = Calculator()
 
-# Базовые операции
 result = calc.add(2, 3)        # 5.0
 result = calc.subtract(10, 4)  # 6.0
 result = calc.multiply(3, 7)   # 21.0
@@ -54,55 +82,65 @@ result = calc.power(2, 3)      # 8.0
 result = calc.sqrt(9)          # 3.0
 ```
 
-### Расширенный калькулятор (не тестируется)
-```python
-from src.advanced_calculator import AdvancedCalculator
+### REST API
+```bash
+# Запуск сервера
+uvicorn src.api:app --reload
 
-calc = AdvancedCalculator()
+# Примеры запросов
+curl -X POST "http://localhost:8000/api/add" \
+     -H "Content-Type: application/json" \
+     -d '{"a": 10, "b": 20}'
 
-# Статистика
-result = calc.mean([1, 2, 3, 4, 5])  # 3.0
-result = calc.standard_deviation([1, 2, 3, 4, 5])  # 1.581
+curl -X GET "http://localhost:8000/api/history"
 
-# Геометрия
-result = calc.circle_area(5)    # 78.54
-result = calc.rectangle_area(4, 3)  # 12.0
-
-# Тригонометрия
-result = calc.sin(90)           # 1.0
-result = calc.cos(0)            # 1.0
+curl -X GET "http://localhost:8000/api/stats"
 ```
+
+### API Endpoints
+| Метод | Endpoint | Описание |
+|-------|----------|----------|
+| POST | /api/add | Сложение |
+| POST | /api/subtract | Вычитание |
+| POST | /api/multiply | Умножение |
+| POST | /api/divide | Деление |
+| POST | /api/power | Возведение в степень |
+| POST | /api/sqrt | Квадратный корень |
+| POST | /api/statistics/mean | Среднее значение |
+| POST | /api/statistics/median | Медиана |
+| POST | /api/geometry/circle-area | Площадь круга |
+| POST | /api/trigonometry/sin | Синус |
+| GET | /api/history | История вычислений |
+| GET | /api/stats | Статистика |
 
 ## Тестирование
 
-Запуск тестов:
+### Запуск всех тестов
 ```bash
 pytest
 ```
 
-Запуск тестов с покрытием:
+### Запуск с покрытием
 ```bash
 pytest --cov=src
 ```
 
+### Запуск только unit-тестов
+```bash
+pytest tests/test_calculator.py tests/test_operations.py tests/test_validators.py
+```
+
+### Запуск только интеграционных тестов
+```bash
+pytest tests/test_integration.py
+```
+
 ## Результаты тестирования
 
-- **Количество тестов**: 11
-- **Покрытие кода важных модулей**: 75-79%
+- **Unit-тестов**: 11
+- **Интеграционных тестов**: 32
+- **Общее покрытие кода**: 68%
 - **Статус**: Все тесты проходят успешно
-
-## Компиляция отчета
-
-Для компиляции отчета в PDF:
-```bash
-./compile_report.sh
-```
-
-Или вручную:
-```bash
-pdflatex report.tex
-pdflatex report.tex
-```
 
 ## Структура проекта
 
@@ -110,23 +148,26 @@ pdflatex report.tex
 testing-course/
 ├── src/
 │   ├── __init__.py
-│   ├── calculator.py           
-│   ├── operations.py         
-│   ├── validators.py        
-│   ├── statistics.py         
-│   ├── geometry.py           
-│   ├── trigonometry.py        
-│   └── advanced_calculator.py 
+│   ├── calculator.py
+│   ├── operations.py
+│   ├── validators.py
+│   ├── statistics.py
+│   ├── geometry.py
+│   ├── trigonometry.py
+│   ├── advanced_calculator.py
+│   ├── database.py
+│   ├── services.py
+│   └── api.py
 ├── tests/
-│   ├── test_calculator.py     
-│   ├── test_operations.py    
-│   └── test_validators.py     
+│   ├── test_calculator.py
+│   ├── test_operations.py
+│   ├── test_validators.py
+│   └── test_integration.py
 ├── .github/workflows/
-│   └── test.yml              
+│   └── test.yml
 ├── requirements.txt
-├── pytest.ini             
-├── .gitignore               
-└── README.md                
+├── pytest.ini
+└── README.md
 ```
 
 ## Автор
